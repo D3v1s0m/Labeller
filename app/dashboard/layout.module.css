@@ -1,0 +1,58 @@
+.dashboardLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f1f5f9;
+}
+
+.mainContent {
+  flex: 1;
+  margin-left: 260px;
+  transition: margin-left 0.3s ease;
+}
+
+:global(.dark) .mainContent {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+.pageContent {
+  padding: 2rem;
+  height: calc(100vh - 64px); /* Adjust based on your header height */
+  overflow-y: auto;
+}
+
+.themeToggle {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+}
+
+.sunIcon,
+.moonIcon {
+  height: 1.2rem;
+  width: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.sunIcon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.moonIcon {
+  position: absolute;
+  opacity: 0;
+  transform: rotate(90deg) scale(0);
+}
+
+:global(.dark) .sunIcon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0);
+}
+
+:global(.dark) .moonIcon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+

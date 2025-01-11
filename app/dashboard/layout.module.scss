@@ -1,0 +1,23 @@
+.dashboardLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.mainContent {
+  flex: 1;
+  margin-left: 260px;
+  transition: margin-left 0.3s ease;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+}
+
+.pageContent {
+  padding: 2rem;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+

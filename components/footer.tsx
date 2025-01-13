@@ -56,7 +56,7 @@ export default function Footer() {
 
         <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700 text-center text-sm">
           <div className="flex justify-center mb-4">
-            <img src="public\apple-touch-icon.png" alt="Labeller" className="h-10" />
+            <img src="/apple-touch-icon.png" alt="Labeller" className="h-10" />
           </div>
           <p>&copy; {new Date().getFullYear()} Labeller. All rights reserved.</p>
         </div>

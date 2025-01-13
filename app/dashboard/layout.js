@@ -8,6 +8,7 @@ import Header from "@/components/dashboard/Header";
 import ThemeToggle from "@/components/ThemeToggle";
 import Preloader from "@/components/Preloader";
 import styles from "./layout.module.scss";
+import { cn } from "@/lib/utils";
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -22,7 +23,7 @@ export default function DashboardLayout({ children }) {
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <div className={styles.dashboardLayout}>
         <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
-        <div className={styles.mainContent}>
+        <div className={cn(styles.mainContent, !sidebarOpen && styles.expanded)}>
           <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
           <ThemeToggle />
           {children}

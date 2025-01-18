@@ -12,10 +12,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { useRouter } from 'next/navigation'
 import styles from './Header.module.css'
+import { useSession } from "next-auth/react"
 
 export default function Header({ sidebarOpen, setSidebarOpen }) {
   const router = useRouter()
-  
+  const { data: session } = useSession();
+
+  const nameFallback = session?.user.name ? session.user.name[0] + (session.user.name.split(' ')[1] ? session.user.name.split(' ')[1][0] : '') : ''
+
   return (
     <header className={styles.header}>
       <div className={styles.leftSection}>
@@ -44,15 +48,15 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className={styles.userButton}>
               <Avatar className={styles.userAvatar}>
-                <AvatarImage src="/avatars/01.png" alt="@username" />
-                <AvatarFallback>JD</AvatarFallback>
+                <AvatarImage src={session.user.image || '/avatars/01.png'} alt={session.user.name} className="h-full w-full object-cover" />
+                <AvatarFallback>{nameFallback}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className={styles.userMenu} align="end" forceMount>
             <DropdownMenuLabel className={styles.userInfo}>
-              <p className={styles.userName}>John Doe</p>
-              <p className={styles.userEmail}>john.doe@example.com</p>
+              <p className={styles.userName}>{session.user.name}</p>
+              <p className={styles.userEmail}>{session.user.email}</p>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>Profile</DropdownMenuItem>

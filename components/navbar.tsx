@@ -14,8 +14,11 @@ import {
 } from "@/components/ui/navigation-menu"
 import { siteConfig } from "@/config/site"
 import { Menu } from 'lucide-react'
+import { useSession } from 'next-auth/react'
+import Preloader from './Preloader'
 
 export default function Navbar() {
+  const { status } = useSession()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
@@ -96,12 +99,31 @@ export default function Navbar() {
             <Button variant="outline" className="text-blue-600 border-blue-600 hover:bg-blue-50">
               Upgrade to Pro
             </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/login" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign in</Link>
-            </Button>
-            <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-              <Link href="/signup">Sign up</Link>
-            </Button>
+          {status === 'loading' ? (
+            <Preloader size='sm' className={'text-blue-600'} />
+          ) : (
+            <>
+              {status === 'authenticated' ? (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/dashboard" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Dashboard</Link>
+                  </Button>
+                  <Button variant="ghost" asChild>
+                    <Link href="/logout" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign out</Link>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/login" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign in</Link>
+                  </Button>
+                  <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Link href="/signup">Sign up</Link>
+                  </Button>
+                </>
+              )}
+            </>
+          )}
           </div>
 
           <div className="md:hidden">

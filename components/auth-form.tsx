@@ -1,42 +1,182 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Github, Twitter } from 'lucide-react'
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Github, Twitter } from "lucide-react";
+import { signIn, SignInResponse } from "next-auth/react";
+import { register } from "@/actions/register";
 
 interface AuthFormProps {
-  type: 'login' | 'signup'
+  type: "login" | "signup";
 }
 
 export default function AuthForm({ type }: AuthFormProps) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [acceptTerms, setAcceptTerms] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  // get the parameters from the URL
+  const message = searchParams.get("message");
+  var callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard";
+  const [alert, setAlert] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Add your authentication logic here
-  }
+  useEffect(() => {
+    if (message) {
+      switch (message) {
+        case "verify":
+          setAlert("Check your email to verify your account");
+          break;
+        case "reset":
+          setAlert("Check your email to reset your password");
+          break;
+        default:
+          break;
+      }
+    }
+  }, [message]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    if (email === "") {
+      setError("Email is required");
+      setLoading(false);
+      return;
+    }
+
+    if (password === "") {
+      setError("Password is required");
+      setLoading(false);
+      return;
+    }
+
+    if (type === "login") {
+      // Sign in
+      try {
+        const resp: SignInResponse | undefined = await signIn("credentials", {
+          email,
+          password,
+          callbackUrl,
+        });
+      } catch (error) {
+        setError("An error occurred");
+        setLoading(false);
+      }
+    } else {
+      // Sign up
+      if (name === "") {
+        setError("Name is required");
+        setLoading(false);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setError("Passwords do not match");
+        setLoading(false);
+        return;
+      }
+      if (!acceptTerms) {
+        setError("You must accept the terms and conditions");
+        setLoading(false);
+        return;
+      }
+
+      // const resp = await fetch("/api/auth/signup", {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify({
+      //     name,
+      //     email,
+      //     password,
+      //   }),
+      // });
+
+      // setLoading(false);
+
+      // if (resp.ok) {
+      //   router.push("/login?message=verify");
+      // } else {
+      //   const data = await resp.json();
+      //   setError(data.message || "An error occurred");
+      // }
+
+
+      const resp = await register({ name, email, password });
+
+      setLoading(false);
+
+      if (resp?.error) {
+        setError(resp.error);
+      } else {
+        router.push("/login?message=verify");
+      }
+
+
+    }
+  };
 
   const handleGoogleLogin = () => {
-    // Add your Google login logic here
-  }
+    setLoading(true);
+    signIn("google", { callbackUrl });
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4">
+      {alert && (
+        <div className="bg-primary text-white p-4 mb-4 rounded-lg">
+          {alert}
+          <button onClick={() => setAlert(null)} className="top-0 right-0 p-2">
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+      )}
       <div className="w-full max-w-md space-y-8">
         <div className="bg-white rounded-lg shadow-lg p-8">
           <h1 className="text-2xl font-semibold text-center mb-8">
-            {type === 'login' ? 'Sign in to our platform' : 'Create an account'}
+            {type === "login" ? "Sign in to our platform" : "Create an account"}
           </h1>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* TODO: Make this look better and invisible when there is no error */}
+            <div className={"text-red-500 text-sm" + (error ? "" : " hidden")}>
+              {error}
+            </div>
+            {type === "signup" && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Your Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Your Email</Label>
               <Input
@@ -59,7 +199,7 @@ export default function AuthForm({ type }: AuthFormProps) {
               />
             </div>
 
-            {type === 'signup' && (
+            {type === "signup" && (
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">Confirm Password</Label>
                 <Input
@@ -73,18 +213,25 @@ export default function AuthForm({ type }: AuthFormProps) {
             )}
 
             <div className="flex items-center justify-between">
-              {type === 'login' ? (
+              {type === "login" ? (
                 <>
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id="remember"
                       checked={rememberMe}
-                      onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                      onCheckedChange={(checked) =>
+                        setRememberMe(checked as boolean)
+                      }
                     />
-                    <Label htmlFor="remember" className="text-sm">Remember me</Label>
+                    <Label htmlFor="remember" className="text-sm">
+                      Remember me
+                    </Label>
                   </div>
-                  <Link href="/forgot-password" className="text-sm text-primary hover:underline">
-                    Lost password?
+                  <Link
+                    href={"/forgot-password?email=" + email}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    Forgot password?
                   </Link>
                 </>
               ) : (
@@ -92,7 +239,9 @@ export default function AuthForm({ type }: AuthFormProps) {
                   <Checkbox
                     id="terms"
                     checked={acceptTerms}
-                    onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
+                    onCheckedChange={(checked) =>
+                      setAcceptTerms(checked as boolean)
+                    }
                     required
                   />
                   <Label htmlFor="terms" className="text-sm">
@@ -102,11 +251,12 @@ export default function AuthForm({ type }: AuthFormProps) {
               )}
             </div>
 
-            <Button type="submit" className="w-full">
-              {type === 'login' ? 'Sign in' : 'Sign up'}
+            <Button type="submit" className="w-full" disabled={loading}>
+              {type === "login" ? "Sign in" : "Sign up"}
             </Button>
 
             <div className="relative">
+              
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t" />
               </div>
@@ -118,7 +268,13 @@ export default function AuthForm({ type }: AuthFormProps) {
             </div>
 
             <div className="grid grid-cols-3 gap-3">
-              <Button variant="outline" type="button" onClick={handleGoogleLogin} className="w-full">
+              <Button
+                variant="outline"
+                type="button"
+                onClick={handleGoogleLogin}
+                className="w-full"
+                disabled={loading}
+              >
                 <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
                   <path
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -139,27 +295,37 @@ export default function AuthForm({ type }: AuthFormProps) {
                 </svg>
                 Google
               </Button>
-              <Button variant="outline" type="button" className="w-full">
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                disabled={loading}
+              >
                 <Twitter className="w-4 h-4 mr-2" />
                 Twitter
               </Button>
-              <Button variant="outline" type="button" className="w-full">
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                disabled={loading}
+              >
                 <Github className="w-4 h-4 mr-2" />
                 GitHub
               </Button>
             </div>
 
             <div className="text-center text-sm">
-              {type === 'login' ? (
+              {type === "login" ? (
                 <>
-                  Not registered?{' '}
+                  Not registered?{" "}
                   <Link href="/signup" className="text-primary hover:underline">
                     Create account
                   </Link>
                 </>
               ) : (
                 <>
-                  Already have an account?{' '}
+                  Already have an account?{" "}
                   <Link href="/login" className="text-primary hover:underline">
                     Login here
                   </Link>
@@ -170,6 +336,5 @@ export default function AuthForm({ type }: AuthFormProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
-

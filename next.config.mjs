@@ -24,7 +24,8 @@ const nextConfig = {
     parallelServerCompiles: true,
   },
   webpack(config) {
-    config.resolve.alias['@'] = path.join(__dirname)
+    const dir = path.dirname(new URL(import.meta.url).pathname) // get the directory of the config file
+    config.resolve.alias['@'] = path.join(dir, '.') // resolves '@' to the root of the project
     return config
   }
 }

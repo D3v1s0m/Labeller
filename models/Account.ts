@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { Account as A } from "next-auth";
 import { ProviderType } from "next-auth/providers/index";
+import User from "./User";
 
 // Interface for the Account document (instance methods)
 export interface IAccount extends Document, A {
@@ -58,6 +59,9 @@ AccountSchema.methods.validatePassword = async function (
 ): Promise<boolean> {
   return this.password ? bcrypt.compare(password, this.password) : false;
 };
+
+// Index for provider and providerAccountId
+AccountSchema.index({ provider: 1, providerAccountId: 1 }, { unique: true });
 
 // Create or reuse the Auth model and ensure it's properly typed with static methods
 export default models.Account || model<IAccount>("Account", AccountSchema);

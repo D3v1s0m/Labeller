@@ -4,6 +4,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { connectDB } from "./mongoose";
 import Account from "@/models/Account";
+import mongoose from "mongoose";
 
 export const authOptions: NextAuthOptions = {
   debug: true,
@@ -45,7 +46,6 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials.password) {
-          console.log("No credentials");
           return null;
         }
         await connectDB();
@@ -60,7 +60,9 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Invalid credentials");
         }
 
-        const isValidPassword = await user.validatePassword(credentials.password);
+        const isValidPassword = await user.validatePassword(
+          credentials.password
+        );
 
         if (!isValidPassword) {
           throw new Error("Invalid credentials");
@@ -94,56 +96,124 @@ export const authOptions: NextAuthOptions = {
         if (
           account?.provider === "google" &&
           account.providerAccountId &&
-          account?.access_token
+          account.access_token &&
+          profile?.email
         ) {
-          if (!profile?.email) {
-            return false;
-          }
           await connectDB();
-          const accountExists = await Account.findOne({
-            provider: "google",
-            providerAccountId: account.providerAccountId,
-          });
-          if (accountExists) {
-            return true;
-          }
+          const session = await mongoose.startSession();
+          session.startTransaction();
 
-          var dbUser = await User.findOne({ email: profile.email });
+          try {
+            let [existingUser] = await User.aggregate(
+              [
+                {
+                  $match: {
+                    email: profile.email,
+                  },
+                },
+                {
+                  $lookup: {
+                    from: "accounts",
+                    localField: "_id",
+                    foreignField: "userId",
+                    as: "accounts",
+                  },
+                },
+                {
+                  $addFields: {
+                    newAccount: {
+                      $cond: [
+                        {
+                          $lt: [
+                            {
+                              $size: "$accounts",
+                            },
+                            1,
+                          ],
+                        },
+                        true,
+                        false,
+                      ],
+                    },
+                  },
+                },
+                {
+                  $unwind: {
+                    path: "$accounts",
+                    preserveNullAndEmptyArrays: true,
+                  },
+                },
+                {
+                  $project: {
+                    name: "$name",
+                    email: "$email",
+                    account: {
+                      provider: "$accounts.provider",
+                      providerAccountId: "$accounts.providerAccountId",
+                    },
+                    newAccount: "$newAccount",
+                  },
+                },
+              ],
+              { session }
+            );
 
-          if (!dbUser) {
-            const dbUser = await User.create({
-              email: profile.email,
-              name: profile.name,
-              image: profile.image,
-            });
+            if (existingUser && !existingUser.newAccount) {
+              await session.commitTransaction();
+              session.endSession();
+              return true;
+            }
 
-            if (!dbUser) {
+            if (!existingUser) {
+              [existingUser] = await User.create(
+                [
+                  {
+                    email: profile.email,
+                    name: profile.name,
+                    image: profile.image
+                  },
+                ],
+                { session }
+              );
+            }
+
+            const [createdAccount] = (
+              await Account.create(
+                [
+                {
+                  userId: existingUser._id,
+                  type: account.type,
+                  provider: "google",
+                  providerAccountId: account.providerAccountId,
+                  access_token: account.access_token,
+                  token_type: account.token_type,
+                  id_token: account.id_token,
+                  refresh_token: account.refresh_token,
+                  scope: account.scope,
+                  expires_at: account?.expires_at
+                    ? new Date(account.expires_at * 1000)
+                    : null,
+                  session_state: account.session_state,
+                },
+              ],
+                { session }
+              )
+            );
+
+            if (!createdAccount) {
+              // error creating account, abort transaction and return false
+              await session.abortTransaction();
+              session.endSession();
               return false;
             }
 
-
+            await session.commitTransaction();
+            session.endSession();
+          } catch (error) {
+            await session.abortTransaction();
+            session.endSession();
+            throw error;
           }
-
-          const createdAccount = await Account.create({
-            userId: dbUser._id,
-            type: account.type,
-            provider: "google",
-            providerAccountId: account.providerAccountId,
-            access_token: account.access_token,
-            token_type: account.token_type,
-            id_token: account.id_token,
-            refresh_token: account.refresh_token,
-            scope: account.scope,
-            expires_at: account.expires_at ? new Date(account.expires_at * 1000) : null,
-            session_state: account.session_state,
-          });
-
-          if (!createdAccount) {
-            return false;
-          }
-
-          dbUser.accounts.push(createdAccount._id);
-          await dbUser.save();
 
           return true;
         }
@@ -160,7 +230,6 @@ export const authOptions: NextAuthOptions = {
         token.accessToken = account?.access_token;
       } else if (user) {
         const u = user as any;
-        console.log("User", u);
         return {
           ...token,
           id: u.id,

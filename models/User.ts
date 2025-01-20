@@ -12,7 +12,6 @@ export interface IUser extends Document {
   passwordResetToken?: string;
   passwordResetTokenExpires?: Date;
   image: string;
-  accounts: Schema.Types.ObjectId[];
   sessions: Schema.Types.ObjectId[];
   role: string;
   accessToken: string;
@@ -50,7 +49,6 @@ const userSchema: Schema<IUser> = new Schema<IUser>(
     passwordResetToken: { type: String },
     passwordResetTokenExpires: { type: Date },
     image: { type: String },
-    accounts: [{ type: Schema.Types.ObjectId, ref: "Account" }],
     sessions: [{ type: Schema.Types.ObjectId, ref: "Session" }],
     role: { type: String, default: "user" },
     accessToken: { type: String },
@@ -70,7 +68,6 @@ userSchema.methods.genAccessToken = async function (): Promise<string> {
   this.accessToken = crypto.randomBytes(32).toString("hex");
   this.accessTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
   await this.save();
-  console.log("Generated Access Token", this.accessToken);
   return this.accessToken;
 };
 

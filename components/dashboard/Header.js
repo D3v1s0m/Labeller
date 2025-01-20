@@ -18,7 +18,11 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const router = useRouter()
   const { data: session } = useSession();
 
-  const nameFallback = session?.user.name ? session.user.name[0] + (session.user.name.split(' ')[1] ? session.user.name.split(' ')[1][0] : '') : ''
+  const nameFallback = session?.user.name ? session.user.name[0].toUpperCase() + (session.user.name.split(' ')[1] ? session.user.name.split(' ')[1][0].toUpperCase() : '') : ''
+
+  function handleSignOut() {
+    router.push('/logout')
+  }
 
   return (
     <header className={styles.header}>
@@ -61,7 +65,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem>Profile</DropdownMenuItem>
             <DropdownMenuItem>Settings</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => router.push('/logout')}>
+            <DropdownMenuItem onSelect={() => handleSignOut()}>
               Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>

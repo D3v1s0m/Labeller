@@ -1,3 +1,5 @@
+const path = require('path')
+
 let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
@@ -21,6 +23,10 @@ const nextConfig = {
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,
   },
+  webpack(config) {
+    config.resolve.alias['@'] = path.join(__dirname)
+    return config
+  }
 }
 
 mergeConfig(nextConfig, userConfig)

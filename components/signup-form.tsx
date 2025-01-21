@@ -1,4 +1,3 @@
-// filepath: /components/signup-form.tsx
 'use client';
 
 import React, { useState } from 'react';

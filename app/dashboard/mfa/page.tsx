@@ -22,7 +22,7 @@ export default function MFAPage() {
     // Fetch MFA status from backend
     const fetchMFAStatus = async () => {
       // Simulated API call
-      const response = await new Promise<MFAStatus>((resolve) => 
+      const response = await new Promise<MFAStatus>((resolve) =>
         setTimeout(() => resolve('disabled'), 1000)
       )
       setMfaStatus(response)
@@ -56,7 +56,7 @@ export default function MFAPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-10 px-6"> {/* Add top padding and horizontal padding */}
       <h1 className="text-3xl font-bold">Multi-Factor Authentication</h1>
       {step === 1 && (
         <Card>
@@ -143,4 +143,3 @@ export default function MFAPage() {
     </div>
   )
 }
-

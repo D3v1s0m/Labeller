@@ -21,7 +21,7 @@ export default function ForgotPasswordForm() {
     <div className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="flex justify-start">
-          <Link href="/login" className="text-sm text-muted-foreground hover:text-primary">
+          <Link href="/auth/login" className="text-sm text-muted-foreground hover:text-primary">
             ← Back to sign in
           </Link>
         </div>

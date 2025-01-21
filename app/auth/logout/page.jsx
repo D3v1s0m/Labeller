@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import Image from 'next/image'
+import Link from 'next/link'
+import { siteConfig } from '@/config/site';
 
 export default function LogoutPage() {
   const router = useRouter();
@@ -36,12 +38,20 @@ export default function LogoutPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
-      <div className="text-center">
-        <p className="text-xl text-gray-800 dark:text-white">Logging out...</p>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Redirecting to home page in {countdown} seconds
-        </p>
+      <div className="flex items-center gap-2 p-6">
+        <Link href="/" className="flex items-center gap-2">
+          <Image
+            src={siteConfig.logo}
+            alt={siteConfig.name}
+            width={32}
+            height={32}
+            className="rounded-sm"
+          />
+          <span className="text-lg font-bold text-gray-800 dark:text-white">{siteConfig.name}</span>
+        </Link>
+       
       </div>
+      <p className="text-xl text-gray-800 dark:text-white">Logging out...</p>
     </div>
-  );
+  )
 }

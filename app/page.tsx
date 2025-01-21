@@ -86,7 +86,7 @@ export default function HomePage() {
                   <a href="#features">Explore Features</a>
                 </Button>
                 <Button size="lg" variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50" asChild>
-                  <a href="/signup">Get Started</a>
+                  <a href="/auth/signup">Get Started</a>
                 </Button>
               </div>
             </div>
@@ -185,7 +185,7 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold mb-6">Ready to Transform Your Inbox?</h2>
             <p className="text-xl mb-8">Join thousands of users who have revolutionized their email management with Labeller.</p>
           <Button size="lg" variant="outline" className="text-black border-white hover:bg-white hover:text-blue-600" asChild>
-          <a href="/signup">Start Your Free Trial</a>
+          <a href="/auth/signup">Start Your Free Trial</a>
           </Button>
 
           </div>

@@ -7,7 +7,7 @@ import Account from "@/models/Account";
 import mongoose from "mongoose";
 
 export const authOptions: NextAuthOptions = {
-  debug: true,
+  debug: process.env.NODE_ENV === "development",
 
   secret: process.env.NEXTAUTH_SECRET,
 

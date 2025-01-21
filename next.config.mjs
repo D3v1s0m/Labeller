@@ -1,4 +1,4 @@
-import path from 'path'
+import path from 'path';
 
 let userConfig = undefined
 try {
@@ -24,10 +24,19 @@ const nextConfig = {
     parallelServerCompiles: true,
   },
   webpack(config) {
-    const dir = path.dirname(new URL(import.meta.url).pathname) // get the directory of the config file
-    config.resolve.alias['@'] = path.join(dir, '.') // resolves '@' to the root of the project
-    return config
-  }
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@/components': path.resolve('components'),
+      '@/components/ui': path.resolve('components/ui'),
+      '@/lib': path.resolve('lib'),
+      '@/hooks': path.resolve('hooks'),
+      '@/utils': path.resolve('lib/utils'),
+      '@/config': path.resolve('config'),
+      '@/models': path.resolve('models'),
+      '@/actions': path.resolve('actions'),
+    };
+    return config;
+  },
 }
 
 mergeConfig(nextConfig, userConfig)

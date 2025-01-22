@@ -122,6 +122,21 @@ export default function AuthForm({ type }: AuthFormProps) {
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {type === 'signup' && (
+            <div>
+              <label htmlFor="name" className="text-sm font-medium text-gray-700">
+          Your Name
+              </label>
+              <Input
+          id="name"
+          type="text"
+          placeholder="Your Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+              />
+            </div>
+          )}
           <div>
             <label htmlFor="email" className="text-sm font-medium text-gray-700">
               Your Email

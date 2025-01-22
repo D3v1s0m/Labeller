@@ -202,10 +202,6 @@
 
 .collapsed .menuItemIcon {
   margin-right: 0;
-
-  @media (max-width: 768px) {
-    flex-grow: unset;
-  }
 }
 
 .menuItemText {
@@ -332,15 +328,18 @@
 
   .collapsed .logoText,
   .collapsed .menuItemText,
-  .collapsed .subMenu {
+  .collapsed .subMenu,
+  .collapsed .subMenuItemText {
     display: block;
     opacity: 1;
     width: auto;
     transform: none;
   }
 
-  .collapsed .menuItemIcon {
+  .collapsed .menuItemIcon,
+  .collapsed .subMenuItemIcon {
     margin-right: 1rem;
+    flex-grow: unset;
   }
 
   .collapsed .upgradeButton {

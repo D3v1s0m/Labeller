@@ -22,22 +22,20 @@ export default function LogoutPage() {
   }, [status]);
 
   useEffect(() => {
-    if (status === "authenticated" && countdown > 0) {
-      const intervalId = setInterval(() => {
-        setCountdown((prevCountdown) => {
-          if (prevCountdown > 0) {
-            return prevCountdown - 1;
-          } else {
-            clearInterval(intervalId);
-            router.push("/");
-            return 0;
-          }
-        });
-      }, 1000);
+    const intervalId = setInterval(() => {
+      setCountdown((prevCountdown) => {
+        if (prevCountdown > 0) {
+          return prevCountdown - 1;
+        } else {
+          clearInterval(intervalId);
+          router.push("/");
+          return 0;
+        }
+      });
+    }, 1000);
 
-      return () => clearInterval(intervalId);
-    }
-  }, [countdown, status, router]);
+    return () => clearInterval(intervalId);
+  }, [countdown]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -54,6 +52,9 @@ export default function LogoutPage() {
         </Link>
       </div>
       <p className="text-xl text-gray-800 dark:text-white">Logging out...</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Redirecting to the homepage in {countdown} seconds...
+      </p>
     </div>
   );
 }

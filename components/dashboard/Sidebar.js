@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import {
   Home,
   Tag,
-  Clock,
   BarChart2,
   Book,
   RefreshCw,
@@ -17,8 +16,6 @@ import {
   Sliders,
   Shield,
   Key,
-  Lock,
-  Plug,
   HelpCircle,
   ChevronDown,
   Search,
@@ -41,7 +38,7 @@ import styles from "./Sidebar.module.css";
 const menuItems = [
   { name: "Overview", icon: Home, href: "/dashboard" },
   { name: "Label Settings", icon: Tag, href: "/dashboard/label-settings" },
-  { name: "Recent Activity", icon: Clock, href: "/dashboard/recent-activity" },
+  { name: "Filter Settings", icon: Filter, href: "/dashboard/filter-settings" },
   {
     name: "Analytics & Reports",
     icon: BarChart2,

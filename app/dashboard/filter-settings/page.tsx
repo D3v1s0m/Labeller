@@ -71,10 +71,8 @@ export default function FilterSettingsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="pt-10">
-        <h1 className="text-3xl font-bold">Filter Settings</h1>
-      </div>
+    <div className="space-y-6 pt-10 px-6">
+      <h1 className="text-3xl font-bold">Filter Settings</h1>
       <Card>
         <CardHeader>
           <CardTitle>Email Filters</CardTitle>

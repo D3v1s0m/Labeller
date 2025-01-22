@@ -20,6 +20,7 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/auth/login",
     signOut: "/auth/logout",
+    error: "/auth/login",
     // TODO: Create other pages
   },
 

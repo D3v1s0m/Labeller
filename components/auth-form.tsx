@@ -108,7 +108,7 @@ export default function AuthForm({ type }: AuthFormProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md p-8 rounded-lg shadow-lg border border-gray-200 backdrop-blur-md bg-white/70 transition-transform transform hover:-translate-y-2 duration-500 ease-out"style={{ marginTop: '-50px' }}>
+      <div className="w-full max-w-md p-8 rounded-lg shadow-lg border border-gray-200 bg-white">
         <div className="mb-6"> 
           <Link
             href="/"
@@ -183,7 +183,7 @@ export default function AuthForm({ type }: AuthFormProps) {
                   </label>
                 </div>
                 <Link
-                  href="/auth/forgot-password "
+                  href="/auth/forgot-password"
                   className="text-sm text-blue-500 hover:underline"
                 >
                   Lost password?
@@ -219,7 +219,7 @@ export default function AuthForm({ type }: AuthFormProps) {
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t" />
           </div>
-          <div className="relative flex justify-center text-xs text-gray-600 bg-white/70">
+          <div className="relative flex justify-center text-xs text-gray-600 bg-white">
             <span className="px-2">or</span>
           </div>
         </div>
@@ -262,7 +262,7 @@ export default function AuthForm({ type }: AuthFormProps) {
           ) : (
             <>
               Already have an account?{' '}
-              <Link href="/auth/login" className="text-blue-500 hover:underline">
+              <Link href="/auth/signin" className="text-blue-500 hover:underline">
                 Login here
               </Link>
             </>

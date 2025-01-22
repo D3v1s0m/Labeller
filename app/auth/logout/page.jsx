@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import Link from 'next/link'
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useSession, signOut } from 'next-auth/react';
 import { siteConfig } from '@/config/site';
 
 export default function LogoutPage() {
@@ -21,23 +22,25 @@ export default function LogoutPage() {
   }, [status]);
 
   useEffect(() => {
-    const intervalId = setInterval(() => {
-      setCountdown((prevCountdown) => {
-        if (prevCountdown > 0) {
-          return prevCountdown - 1;
-        } else {
-          clearInterval(intervalId);
-          router.push("/");
-          return 0;
-        }
-      });
-    }, 1000);
+    if (status === "authenticated" && countdown > 0) {
+      const intervalId = setInterval(() => {
+        setCountdown((prevCountdown) => {
+          if (prevCountdown > 0) {
+            return prevCountdown - 1;
+          } else {
+            clearInterval(intervalId);
+            router.push("/");
+            return 0;
+          }
+        });
+      }, 1000);
 
-    return () => clearInterval(intervalId);
-  }, [countdown]);
+      return () => clearInterval(intervalId);
+    }
+  }, [countdown, status, router]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
       <div className="flex items-center gap-2 p-6">
         <Link href="/" className="flex items-center gap-2">
           <Image
@@ -49,9 +52,8 @@ export default function LogoutPage() {
           />
           <span className="text-lg font-bold text-gray-800 dark:text-white">{siteConfig.name}</span>
         </Link>
-       
       </div>
       <p className="text-xl text-gray-800 dark:text-white">Logging out...</p>
     </div>
-  )
+  );
 }

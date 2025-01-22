@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/use-toast";
 
 export default function PreferencesPage() {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [previewTheme, setPreviewTheme] = useState<string | null>(null);
+  const [previewTheme, setPreviewTheme] = useState(theme || resolvedTheme); // Track the theme preview
   const [isMounted, setIsMounted] = useState(false); // Track if the component is mounted
   const [isSaved, setIsSaved] = useState(false);
 
@@ -19,13 +19,9 @@ export default function PreferencesPage() {
     setIsMounted(true); // Ensure rendering only happens after mounting
   }, []);
 
-  useEffect(() => {
-    if (resolvedTheme) {
-      setPreviewTheme(resolvedTheme);
-    }
-  }, [resolvedTheme]);
 
   const handleThemeChange = (value: string) => {
+    console.log(value);
     setPreviewTheme(value);
     setTheme(value);
     setIsSaved(false); // Reset save status when a new theme is selected

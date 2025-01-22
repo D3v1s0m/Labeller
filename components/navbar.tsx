@@ -109,16 +109,16 @@ export default function Navbar() {
                     <Link href="/dashboard" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Dashboard</Link>
                   </Button>
                   <Button variant="ghost" asChild>
-                    <Link href="/logout" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign out</Link>
+                    <Link href="/auth/logout" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign out</Link>
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="ghost" asChild>
-                    <Link href="/login" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign in</Link>
+                    <Link href="/auth/login" className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400">Sign in</Link>
                   </Button>
                   <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white">
-                    <Link href="/signup">Sign up</Link>
+                    <Link href="/auth/signup">Sign up</Link>
                   </Button>
                 </>
               )}
@@ -139,8 +139,8 @@ export default function Navbar() {
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <Link href="/#features" className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50">Features</Link>
             <Link href="/#contact" className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50">Contact</Link>
-            <Link href="/login" className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50">Sign in</Link>
-            <Link href="/signup" className="block px-3 py-2 rounded-md text-base font-medium text-white bg-blue-600 hover:bg-blue-700">Sign up</Link>
+            <Link href="/auth/login" className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50">Sign in</Link>
+            <Link href="/auth/signup" className="block px-3 py-2 rounded-md text-base font-medium text-white bg-blue-600 hover:bg-blue-700">Sign up</Link>
           </div>
         </div>
       )}

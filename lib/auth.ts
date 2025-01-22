@@ -18,8 +18,9 @@ export const authOptions: NextAuthOptions = {
   useSecureCookies: process.env.NODE_ENV === "production",
 
   pages: {
-    signIn: "/login",
-    signOut: "/logout",
+    signIn: "/auth/login",
+    signOut: "/auth/logout",
+    error: "/auth/login",
     // TODO: Create other pages
   },
 

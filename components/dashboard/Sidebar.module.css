@@ -6,13 +6,13 @@
   width: 260px;
   background-color: #1E2533;
   color: #fff;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all var(--animation-speed) cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   z-index: 50;
 }
 
 .sidebar.collapsed {
-  width: 80px;
+  width: 90px;
 }
 
 .sidebarContent {
@@ -35,29 +35,39 @@
   text-decoration: none;
   color: inherit;
   gap: 0.5rem;
+  position: relative;
 }
 
 .logoText {
   font-size: 1.25rem;
   font-weight: 500;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity var(--animation-speed) ease, transform var(--animation-speed) ease;
   transform-origin: left;
 }
 
 .collapsed .logoText {
   opacity: 0;
-  transform: translateX(-20px);
+  transform: translateX(-100%);
   width: 0;
-  overflow: hidden;
 }
 
 .toggleButton {
   color: #fff;
-  transition: transform 0.3s ease;
+  transition: transform var(--animation-speed) ease;
+  right: -40px;
+
+  @media (max-width: 768px) {
+    transform: rotate(180deg);
+  }
 }
 
 .collapsed .toggleButton {
   transform: rotate(180deg);
+  right: -20px;
+
+  @media (max-width: 768px) {
+    transform: unset;
+  }
 }
 
 .searchContainer {
@@ -67,23 +77,39 @@
 
 .searchWrapper {
   position: relative;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity var(--animation-speed) ease, transform var(--animation-speed) ease;
+
+  @media (max-width: 768px) {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .collapsed .searchWrapper {
   opacity: 0;
   transform: translateX(-20px);
+
+  @media (max-width: 768px) {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .searchIcon {
   position: absolute;
-  left: 0.75rem;
+  left: 1.5rem;
   top: 50%;
   transform: translateY(-50%);
   width: 1rem;
   height: 1rem;
   color: #94A3B8;
   pointer-events: none;
+  transition: left var(--animation-speed) ease, flex-grow var(--animation-speed) ease;
+}
+
+.collapsed .searchIcon {
+  left: 1rem;
+  flex-grow: 1;
 }
 
 .searchInput {
@@ -92,7 +118,7 @@
   background-color: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #fff;
-  transition: all 0.3s ease;
+  transition: all var(--animation-speed) ease;
 }
 
 .searchInput:focus {
@@ -110,7 +136,8 @@
   width: 100%;
   justify-content: center;
   color: #94A3B8;
-  transition: color 0.3s ease;
+  transition: color var(--animation-speed) ease;
+  height: 2.1rem;
 }
 
 .searchButton:hover {
@@ -119,7 +146,6 @@
 
 .menuContainer {
   flex: 1;
-  padding: 1rem 0;
 }
 
 .collapsed .menuContainer {
@@ -131,15 +157,28 @@
   flex-direction: column;
 }
 
+.menuItemWrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #94A3B8;
+  transition: all var(--animation-speed) ease;
+}
+
 .menuItem {
   display: flex;
   align-items: center;
   padding: 0.75rem 1rem;
   color: #94A3B8;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all var(--animation-speed) ease;
   position: relative;
   justify-content: space-between;
+  flex-grow: 1;
+}
+
+.collapsed .menuItem {
+  flex-grow: 0;
 }
 
 .menuItem:hover {
@@ -158,50 +197,79 @@
   height: 1.25rem;
   margin-right: 1rem;
   flex-shrink: 0;
-  transition: margin 0.3s ease;
+  transition: margin var(--animation-speed) ease, flex var(--animation-speed) ease;
 }
 
 .collapsed .menuItemIcon {
   margin-right: 0;
+
+  @media (max-width: 768px) {
+    flex-grow: unset;
+  }
 }
 
 .menuItemText {
   flex: 1;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  white-space: nowrap;
+  transition: opacity var(--animation-speed) ease, transform var(--animation-speed) ease;
   transform-origin: left;
 }
 
 .collapsed .menuItemText {
   opacity: 0;
-  transform: translateX(-20px);
+  transform: translateX(-60px);
   width: 0;
   overflow: hidden;
+}
+
+.chevronWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: auto;
+  padding: 1rem 0.75rem;
+}
+
+.chevronWrapper:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
 .menuItemChevron {
   width: 1rem;
   height: 1rem;
-  transition: transform 0.3s ease;
+  transition: transform var(--animation-speed) ease;
   margin-left: auto;
+  position: relative;
 }
 
-[data-state="open"]>.menuItemChevron {
+[data-state="open"] .menuItemChevron {
   transform: rotate(180deg);
 }
 
 .subMenu {
   padding-left: 2.5rem;
   background-color: rgba(0, 0, 0, 0.2);
-  transition: height 0.3s ease;
+  transition: height var(--animation-speed) ease;
+}
+
+.collapsed .subMenu {
+  padding-left: unset;
 }
 
 .subMenuItem {
   display: flex;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
   color: #94A3B8;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all var(--animation-speed) ease;
+  transform-origin: left;
+}
+
+.collapsed .subMenuItem {
+  padding-left: 2.5rem;
 }
 
 .subMenuItem:hover {
@@ -216,13 +284,22 @@
   flex-shrink: 0;
 }
 
-.subMenuItemText {
-  flex: 1;
-  transition: opacity 0.3s ease;
+.collapsed .subMenuItemIcon {
+  margin-right: 0;
 }
 
-.collapsed .subMenu {
-  display: none;
+.subMenuItemText {
+  flex: 1;
+  white-space: nowrap;
+  transition: opacity var(--animation-speed) ease, transform var(--animation-speed) ease;
+  transform-origin: left;
+}
+
+.collapsed .subMenuItemText {
+  opacity: 0;
+  transform: translateX(-60px);
+  width: 0;
+  overflow: hidden;
 }
 
 .upgradeButton {
@@ -233,7 +310,7 @@
   border-radius: 0.5rem;
   text-align: center;
   font-weight: 500;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity var(--animation-speed) ease, transform var(--animation-speed) ease;
   cursor: pointer;
 }
 

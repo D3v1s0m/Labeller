@@ -8,7 +8,7 @@
 .mainContent {
   flex: 1;
   margin-left: 260px;
-  transition: margin-left 0.3s ease;
+  transition: margin-left var(--animation-speed) cubic-bezier(0.4, 0, 0.2, 1);
 
   @media (max-width: 768px) {
     margin-left: 0;
@@ -16,7 +16,11 @@
 }
 
 .mainContent.expanded {
-  margin-left: 80px;
+  margin-left: 90px;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
 }
 
 .pageContent {

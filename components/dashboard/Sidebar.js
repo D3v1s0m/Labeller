@@ -82,24 +82,24 @@ const menuItems = [
 ];
 
 export default function Sidebar({ open, setOpen }) {
-  const [searchFocused, setSearchFocused] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const searchInputRef = useRef(null);
 
   const toggleSidebar = () => {
     setOpen(!open);
     if (!open) {
-      setSearchFocused(true);
-      // Focus the search input when sidebar expands
       setTimeout(() => {
         searchInputRef.current?.focus();
-      }, 300); // Wait for transition to complete
+      }, 300);
     }
   };
 
   const handleSearchClick = () => {
-    if (!open) {
-      toggleSidebar();
+    if (window.innerWidth > 768 && !open) {
+      setOpen(true);
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 300);
     }
   };
 
@@ -108,24 +108,43 @@ export default function Sidebar({ open, setOpen }) {
       <>
         <item.icon className={styles.menuItemIcon} />
         <span className={styles.menuItemText}>{item.name}</span>
-        {item.subItems && <ChevronDown className={styles.menuItemChevron} />}
       </>
     );
 
-    if (!open) {
+    if (item.subItems) {
       return (
-        <TooltipProvider delayDuration={0}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link href={item.href} className={styles.menuItem}>
-                {menuItemContent}
+        <Collapsible>
+          <div className={styles.menuItemWrapper}>
+            <Link href={item.href} className={styles.menuItem}>
+              {menuItemContent}
+            </Link>
+            <CollapsibleTrigger
+              className={styles.chevronWrapper}
+            >
+              <ChevronDown
+                className={cn(styles.menuItemChevron, {
+                  [styles.rotated]: open,
+                })}
+              />
+            </CollapsibleTrigger>
+          </div>
+          <CollapsibleContent
+            className={cn(styles.subMenu, {
+              [styles.collapsedSubMenu]: !open,
+            })}
+          >
+            {item.subItems.map((subItem) => (
+              <Link
+                key={subItem.name}
+                href={subItem.href || "#"}
+                className={styles.subMenuItem}
+              >
+                <subItem.icon className={styles.subMenuItemIcon} />
+                <span className={styles.subMenuItemText}>{subItem.name}</span>
               </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={20}>
-              {item.name}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+            ))}
+          </CollapsibleContent>
+        </Collapsible>
       );
     }
 
@@ -137,7 +156,7 @@ export default function Sidebar({ open, setOpen }) {
   };
 
   return (
-    <div className={cn(styles.sidebar, !open && styles.collapsed)}>
+    <div className={cn(styles.sidebar, { [styles.collapsed]: !open })}>
       <div className={styles.sidebarContent}>
         <div className={styles.sidebarHeader}>
           <Link href="/" className={styles.logo}>
@@ -155,25 +174,21 @@ export default function Sidebar({ open, setOpen }) {
             size="icon"
             onClick={toggleSidebar}
             className={styles.toggleButton}
-            aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
           >
             <ChevronLeft className={styles.toggleIcon} />
           </Button>
         </div>
         <div className={styles.searchContainer}>
-          {open ? (
+          <Search className={styles.searchIcon} />
+          {open || window.innerWidth < 768 ? (
             <div className={styles.searchWrapper}>
-              <Search className={styles.searchIcon} />
               <Input
                 ref={searchInputRef}
                 type="search"
                 placeholder="Search"
-                className={styles.searchInput}
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setSearchFocused(false)}
-                aria-label="Search"
+                className={styles.searchInput}
               />
             </div>
           ) : (
@@ -187,50 +202,17 @@ export default function Sidebar({ open, setOpen }) {
                     className={styles.searchButton}
                     aria-label="Expand sidebar and search"
                   >
-                    <Search className={styles.searchIcon} />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={20}>
-                  Search
-                </TooltipContent>
+                <TooltipContent>Search</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           )}
         </div>
-        <ScrollArea className={styles.menuContainer} disabled={!open}>
+        <ScrollArea className={styles.menuContainer}>
           <nav className={styles.menu}>
             {menuItems.map((item) => (
-              <div key={item.name}>
-                {item.subItems ? (
-                  <Collapsible disabled={!open}>
-                    <CollapsibleTrigger
-                      className={styles.menuItem}
-                      disabled={!open}
-                    >
-                      <item.icon className={styles.menuItemIcon} />
-                      <span className={styles.menuItemText}>{item.name}</span>
-                      <ChevronDown className={styles.menuItemChevron} />
-                    </CollapsibleTrigger>
-                    <CollapsibleContent className={styles.subMenu}>
-                      {item.subItems.map((subItem) => (
-                        <Link
-                          key={subItem.name}
-                          href={subItem.href}
-                          className={styles.subMenuItem}
-                          tabIndex={!open ? -1 : undefined}
-                        >
-                          <subItem.icon className={styles.subMenuItemIcon} />
-                          <span className={styles.subMenuItemText}>
-                            {subItem.name}
-                          </span>
-                        </Link>
-                      ))}
-                    </CollapsibleContent>
-                  </Collapsible>
-                ) : (
-                  renderMenuItem(item)
-                )}
-              </div>
+              <div key={item.name}>{renderMenuItem(item)}</div>
             ))}
           </nav>
         </ScrollArea>
